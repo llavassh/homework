@@ -14,12 +14,12 @@ public:
     void Add(const T& item) {
         if (size == capacity) {
             size_t newCapacity = (capacity == 0) ? 1 : capacity * 2;
-            capacity = newCapacity;
-            UnqPtr<T[]> newData(capacity);
+            UnqPtr<T[]> newData(newCapacity);
             for (size_t i = 0; i < size; i++) {
                 newData[i] = data[i];
             }
             data = std::move(newData);
+            capacity = newCapacity;
         }
         data[size] = item;
         size++;
