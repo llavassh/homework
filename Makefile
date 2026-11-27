@@ -27,4 +27,4 @@ plot:
 clean:
 	del tests.exe tests_sanitized.exe tests_drmemory.exe benchmark.exe
 
-.PHONY: run benchmark sanitize memory-check clean
+.PHONY: run benchmark plot sanitize memory-check clean
