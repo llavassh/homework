@@ -21,6 +21,9 @@ benchmark:
 	$(CXX) $(CXXFLAGS) benchmark.cpp -o benchmark.exe
 	benchmark.exe
 
+plot:
+	python plot_benchmark.py
+
 clean:
 	del tests.exe tests_sanitized.exe tests_drmemory.exe benchmark.exe
 
