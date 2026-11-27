@@ -13,8 +13,8 @@ for kind, title, time_unit in [
     raw_times = [int(row["raw_time"]) for row in data]
     smart_times = [int(row["smart_time"]) for row in data]
     plt.figure()
-    plt.plot(counts, raw_times, marker="o", label="Raw / DynamicArray")
-    plt.plot(counts, smart_times, marker="o", label="UnqPtr / Sequence")
+    plt.plot(counts, raw_times, marker="o", label="Baseline")
+    plt.plot(counts, smart_times, marker="o", label="Smart pointer/container")
     plt.xscale("log")
     plt.xlabel("Number of elements")
     plt.ylabel(f"Time ({time_unit})")
