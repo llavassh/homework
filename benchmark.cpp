@@ -160,18 +160,18 @@ int main() {
     }
     file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
 
-    file << "\\nEstimated memory footprint (bytes; object + allocated int payload):\\n";
-    file << "Raw single int allocation: " << sizeof(int) << " bytes\\n";
-    file << "UnqPtr single int (payload + wrapper): " << sizeof(int) + sizeof(UnqPtr<int>) << " bytes\\n";
-    file << "Container estimates include backing-buffer bytes and container object size.\\n";
+    file << "\nEstimated memory footprint (bytes; object + allocated int payload):\n";
+    file << "Raw single int allocation: " << sizeof(int) << " bytes\n";
+    file << "UnqPtr single int (payload + wrapper): " << sizeof(int) + sizeof(UnqPtr<int>) << " bytes\n";
+    file << "Container estimates include backing-buffer bytes and container object size.\n";
 
     for (size_t i = 0; i < 7; i++) {
         csv << "pointer," << counts[i] << "," << ptrTimes[i] << "," << unqPtrTimes[i] << ","
-            << sizeof(int) << "," << sizeof(int) + sizeof(UnqPtr<int>) << ",ns\\n";
+            << sizeof(int) << "," << sizeof(int) + sizeof(UnqPtr<int>) << ",ns\n";
         size_t cap = EstimatedCapacity(counts[i]);
         csv << "container," << counts[i] << "," << ptrTimesContainer[i] << "," << unqPtrTimesContainer[i] << ","
             << cap * sizeof(int) + sizeof(DynamicArray<int>) << ","
-            << cap * sizeof(int) + sizeof(Sequence<int>) << ",us\\n";
+            << cap * sizeof(int) + sizeof(Sequence<int>) << ",us\n";
     }
     return 0;
 }
