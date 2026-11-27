@@ -4,6 +4,7 @@
 #include <chrono>
 #include <iomanip>
 #include <fstream>
+#include <string>
 
 long long BenchmarkRawPointersContainer(size_t count) {
     auto start = std::chrono::steady_clock::now();
@@ -76,8 +77,18 @@ long long BenchmarkUnqPointers(size_t count) {
     return duration.count();
 }
 
+size_t EstimatedCapacity(size_t count) {
+    size_t capacity = 0;
+    while (capacity < count) {
+        capacity = (capacity == 0) ? 1 : capacity * 2;
+    }
+    return capacity;
+}
+
 int main() {
     std::ofstream file("benchmark.txt");
+    std::ofstream csv("benchmark.csv");
+    csv << "type,count,raw_time,smart_time,raw_memory_est_bytes,smart_memory_est_bytes,time_unit\n";
     size_t counts[] = {10, 100, 1000, 10000, 100000, 1000000, 10000000};
 
     long long ptrTimes[7];
@@ -123,12 +134,12 @@ int main() {
         unqPtrTimesContainer[i] = unqPtrTimeOneContainer[10];
     }
 
-    file << "Benchmark results: \n";
+    file << "Benchmark results (pointer loop: nanoseconds; containers: microseconds): \n";
 
     file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
     file << '|' << std::left << std::setw(20) << "Elements count" << "|"
-         << std::left << std::setw(25) << "Raw pointers" << "|"
-         << std::left << std::setw(25) << "My unique pointers" << '|' << std::endl;
+         << std::left << std::setw(25) << "Raw pointers (ns)" << "|"
+         << std::left << std::setw(25) << "UnqPtr (ns)" << '|' << std::endl;
     file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
     for (size_t i = 0; i < 7; i++) {
         file << '|' << std::right << std::setw(20) << counts[i] << '|'
@@ -139,8 +150,8 @@ int main() {
 
     file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
     file << '|' << std::left << std::setw(20) << "Elements count" << "|"
-         << std::left << std::setw(25) << "Raw pointers(container)" << "|"
-         << std::left << std::setw(25) << "My unique pointers(container)" << '|' << std::endl;
+         << std::left << std::setw(25) << "DynamicArray (us)" << "|"
+         << std::left << std::setw(25) << "Sequence (us)" << '|' << std::endl;
     file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
     for (size_t i = 0; i < 7; i++) {
         file << '|' << std::right << std::setw(20) << counts[i] << '|'
@@ -148,5 +159,19 @@ int main() {
              << std::right << std::setw(25) << unqPtrTimesContainer[i] << '|' << std::endl;
     }
     file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
+
+    file << "\\nEstimated memory footprint (bytes; object + allocated int payload):\\n";
+    file << "Raw single int allocation: " << sizeof(int) << " bytes\\n";
+    file << "UnqPtr single int (payload + wrapper): " << sizeof(int) + sizeof(UnqPtr<int>) << " bytes\\n";
+    file << "Container estimates include backing-buffer bytes and container object size.\\n";
+
+    for (size_t i = 0; i < 7; i++) {
+        csv << "pointer," << counts[i] << "," << ptrTimes[i] << "," << unqPtrTimes[i] << ","
+            << sizeof(int) << "," << sizeof(int) + sizeof(UnqPtr<int>) << ",ns\\n";
+        size_t cap = EstimatedCapacity(counts[i]);
+        csv << "container," << counts[i] << "," << ptrTimesContainer[i] << "," << unqPtrTimesContainer[i] << ","
+            << cap * sizeof(int) + sizeof(DynamicArray<int>) << ","
+            << cap * sizeof(int) + sizeof(Sequence<int>) << ",us\\n";
+    }
     return 0;
 }
