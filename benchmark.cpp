@@ -167,7 +167,7 @@ int main() {
 
     for (size_t i = 0; i < 7; i++) {
         csv << "pointer," << counts[i] << "," << ptrTimes[i] << "," << unqPtrTimes[i] << ","
-            << sizeof(int) << "," << sizeof(int) + sizeof(UnqPtr<int>) << ",ns\n";
+            << counts[i] * sizeof(int) << "," << counts[i] * (sizeof(int) + sizeof(UnqPtr<int>)) << ",ns\n";
         size_t cap = EstimatedCapacity(counts[i]);
         csv << "container," << counts[i] << "," << ptrTimesContainer[i] << "," << unqPtrTimesContainer[i] << ","
             << cap * sizeof(int) + sizeof(DynamicArray<int>) << ","
