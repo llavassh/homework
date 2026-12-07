@@ -44,7 +44,7 @@ void Sort(long long* array, size_t size) {
 }
 
 long long BenchmarkRawPointers(size_t count) {
-    long long sum = 0;
+    volatile long long sum = 0;
     auto start = std::chrono::steady_clock::now();
     for (size_t i = 0; i < count; i++) {
         int *ptr = new int(i);
@@ -54,14 +54,11 @@ long long BenchmarkRawPointers(size_t count) {
     }
     auto end = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start);
-    if (sum == -1) {
-        std::cerr << sum;
-    }
     return duration.count();
 }
 
 long long BenchmarkUnqPointers(size_t count) {
-    long long sum = 0;
+    volatile long long sum = 0;
     auto start = std::chrono::steady_clock::now();
     for (size_t i = 0; i < count; i++) { 
         UnqPtr<int> ptr(i);
@@ -70,9 +67,6 @@ long long BenchmarkUnqPointers(size_t count) {
     }
     auto end = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start);
-    if (sum == -1) {
-        std::cerr << sum;
-    }
     return duration.count();
 }
 
