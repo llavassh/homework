@@ -2,7 +2,6 @@
 #include "DynamicArray.hpp"
 #include <iostream>
 #include <chrono>
-#include <iomanip>
 #include <fstream>
 
 long long BenchmarkRawPointersContainer(size_t count) {
@@ -19,17 +18,17 @@ long long BenchmarkRawPointersContainer(size_t count) {
 }
 
 long long BenchmarkUnqPointersContainer(size_t count) {
-    auto start = std::chrono::steady_clock::now(); 
+    auto start = std::chrono::steady_clock::now();
     {
         Sequence<int> seq;
         for (size_t i = 0; i < count; i++) {
             seq.Add(i);
         }
-    }   
+    }
     auto end = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
     return duration.count();
-} 
+}
 
 void Sort(long long* array, size_t size) {
     for (size_t i = 0; i < size; i++) {
@@ -60,7 +59,7 @@ long long BenchmarkRawPointers(size_t count) {
 long long BenchmarkUnqPointers(size_t count) {
     volatile long long sum = 0;
     auto start = std::chrono::steady_clock::now();
-    for (size_t i = 0; i < count; i++) { 
+    for (size_t i = 0; i < count; i++) {
         UnqPtr<int> ptr(i);
         int value = *ptr;
         sum += value;
@@ -71,15 +70,24 @@ long long BenchmarkUnqPointers(size_t count) {
 }
 
 int main() {
-    std::ofstream file("benchmark.txt");
-    size_t counts[] = {10, 100, 1000, 10000, 100000, 1000000, 10000000};
+    std::ofstream file("benchmark.csv");
+    if (!file.is_open()) {
+        std::cerr << "Could not open benchmark.csv for writing\n";
+        return 1;
+    }
 
-    long long ptrTimes[7];
-    long long unqPtrTimes[7];
-    for (size_t i = 0; i < 7; i++) {
-        long long ptrTimeOne[21];
-        long long unqPtrTimeOne[21];
-        for (size_t j = 0; j < 21; j++) {
+    const size_t counts[] = {10, 100, 1000, 10000, 100000, 1000000, 10000000};
+    constexpr size_t countsSize = sizeof(counts) / sizeof(counts[0]);
+    constexpr size_t runs = 21;
+
+    long long ptrTimes[countsSize];
+    long long unqPtrTimes[countsSize];
+
+    for (size_t i = 0; i < countsSize; i++) {
+        long long ptrTimeOne[runs];
+        long long unqPtrTimeOne[runs];
+
+        for (size_t j = 0; j < runs; j++) {
             if (j % 2 == 0) {
                 ptrTimeOne[j] = BenchmarkRawPointers(counts[i]);
                 unqPtrTimeOne[j] = BenchmarkUnqPointers(counts[i]);
@@ -89,19 +97,21 @@ int main() {
             }
         }
 
-        Sort(ptrTimeOne, 21);
-        ptrTimes[i] = ptrTimeOne[10];
-        
-        Sort(unqPtrTimeOne, 21);
-        unqPtrTimes[i] = unqPtrTimeOne[10];
+        Sort(ptrTimeOne, runs);
+        ptrTimes[i] = ptrTimeOne[runs / 2];
+
+        Sort(unqPtrTimeOne, runs);
+        unqPtrTimes[i] = unqPtrTimeOne[runs / 2];
     }
 
-    long long ptrTimesContainer[7];
-    long long unqPtrTimesContainer[7];
-    for (size_t i = 0; i < 7; i++) {
-        long long ptrTimeOneContainer[21];
-        long long unqPtrTimeOneContainer[21];
-        for (size_t j = 0; j < 21; j++) {
+    long long ptrTimesContainer[countsSize];
+    long long unqPtrTimesContainer[countsSize];
+
+    for (size_t i = 0; i < countsSize; i++) {
+        long long ptrTimeOneContainer[runs];
+        long long unqPtrTimeOneContainer[runs];
+
+        for (size_t j = 0; j < runs; j++) {
             if (j % 2 == 0) {
                 ptrTimeOneContainer[j] = BenchmarkRawPointersContainer(counts[i]);
                 unqPtrTimeOneContainer[j] = BenchmarkUnqPointersContainer(counts[i]);
@@ -110,37 +120,26 @@ int main() {
                 ptrTimeOneContainer[j] = BenchmarkRawPointersContainer(counts[i]);
             }
         }
-        Sort(ptrTimeOneContainer, 21);
-        ptrTimesContainer[i] = ptrTimeOneContainer[10];
-        
-        Sort(unqPtrTimeOneContainer, 21);
-        unqPtrTimesContainer[i] = unqPtrTimeOneContainer[10];
+
+        Sort(ptrTimeOneContainer, runs);
+        ptrTimesContainer[i] = ptrTimeOneContainer[runs / 2];
+
+        Sort(unqPtrTimeOneContainer, runs);
+        unqPtrTimesContainer[i] = unqPtrTimeOneContainer[runs / 2];
     }
 
-    file << "Benchmark results: \n";
+    file << "benchmark,elements_count,raw_pointers,unique_pointers,time_unit\n";
 
-    file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
-    file << '|' << std::left << std::setw(20) << "Elements count" << "|"
-         << std::left << std::setw(25) << "Raw pointers" << "|"
-         << std::left << std::setw(25) << "My unique pointers" << '|' << std::endl;
-    file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
-    for (size_t i = 0; i < 7; i++) {
-        file << '|' << std::right << std::setw(20) << counts[i] << '|'
-             << std::right << std::setw(25) << ptrTimes[i] << '|'
-             << std::right << std::setw(25) << unqPtrTimes[i] << '|' << std::endl;
+    for (size_t i = 0; i < countsSize; i++) {
+        file << "individual," << counts[i] << ","
+             << ptrTimes[i] << "," << unqPtrTimes[i] << ",ns\n";
     }
-    file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
 
-    file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
-    file << '|' << std::left << std::setw(20) << "Elements count" << "|"
-         << std::left << std::setw(25) << "Raw pointers(container)" << "|"
-         << std::left << std::setw(25) << "My unique pointers(container)" << '|' << std::endl;
-    file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
-    for (size_t i = 0; i < 7; i++) {
-        file << '|' << std::right << std::setw(20) << counts[i] << '|'
-             << std::right << std::setw(25) << ptrTimesContainer[i] << '|'
-             << std::right << std::setw(25) << unqPtrTimesContainer[i] << '|' << std::endl;
+    for (size_t i = 0; i < countsSize; i++) {
+        file << "container," << counts[i] << ","
+             << ptrTimesContainer[i] << "," << unqPtrTimesContainer[i] << ",us\n";
     }
-    file << '+' << std::string(20, '-') << '+' << std::string(25, '-') << '+' << std::string(25, '-') << '+' << std::endl;
+
+    std::cout << "Benchmark results saved to benchmark.csv\n";
     return 0;
 }
