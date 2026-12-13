@@ -9,7 +9,6 @@ public:
     virtual ~UnqPtrBase() = default;
 
     virtual void *Raw() const noexcept = 0;
-    virtual void ResetCount() noexcept = 0;
     virtual size_t GetSize() const noexcept = 0;
 };
 
@@ -26,26 +25,23 @@ private:
     friend class ShrdPtr;
 
     T *ptr;
-    size_t *count;
 
 public:
-    UnqPtr(T item) : ptr(new T(item)), count(nullptr) {}
+    UnqPtr(T item) : ptr(new T(item)) {}
 
     ~UnqPtr() {
         delete ptr;
     }
-
+   
     UnqPtr(const UnqPtr<T> &other) = delete;
 
-    UnqPtr(UnqPtr<T>&& other) noexcept : ptr(other.ptr), count(other.count) {
+    UnqPtr(UnqPtr<T>&& other) noexcept : ptr(other.ptr) {
         other.ptr = nullptr;
-        other.count = nullptr;
     }
 
     template <typename U, typename = std::enable_if_t<std::is_convertible_v<U*, T*>>>
-    UnqPtr(UnqPtr<U>&& other) noexcept : ptr(other.ptr), count(other.count) {
+    UnqPtr(UnqPtr<U>&& other) noexcept : ptr(other.ptr) {
         other.ptr = nullptr;
-        other.count = nullptr;
     }
 
     UnqPtr<T> &operator=(const UnqPtr<T> &other) = delete;
@@ -57,17 +53,11 @@ public:
         delete ptr;
         ptr = other.ptr;
         other.ptr = nullptr;
-        count = other.count;
-        other.count = nullptr;
         return *this;
     }
 
     void* Raw() const noexcept override {
         return ptr;
-    }
-
-    void ResetCount() noexcept override {
-        count = nullptr;
     }
 
     size_t GetSize() const noexcept override {
@@ -90,18 +80,15 @@ public:
 template <typename T>
 class UnqPtr<T[]> : public UnqPtrBase {
 private:
-    template <typename>
-    friend class UnqPtr;
 
     template <typename>
     friend class ShrdPtr;
 
     T *data;
-    size_t *count;
     size_t size;
 
 public:
-    UnqPtr(size_t size) : data(new T[size]), count(nullptr), size(size) {}
+    UnqPtr(size_t size) : data(new T[size]), size(size) {}
 
     ~UnqPtr() {
         delete[] data;
@@ -109,9 +96,8 @@ public:
 
     UnqPtr(const UnqPtr<T[]> &other) = delete;
 
-    UnqPtr(UnqPtr<T[]>&& other) noexcept : data(other.data), count(other.count), size(other.size) {
+    UnqPtr(UnqPtr<T[]>&& other) noexcept : data(other.data), size(other.size) {
         other.data = nullptr;
-        other.count = nullptr;
         other.size = 0;
     }
 
@@ -124,19 +110,13 @@ public:
         delete[] data;
         data = other.data;
         size = other.size;
-        count = other.count;
         other.data = nullptr;
         other.size = 0;
-        other.count = nullptr;
         return *this;
     }
 
     void* Raw() const noexcept override {
         return data;
-    }
-
-    void ResetCount() noexcept override {
-        count = nullptr;
     }
 
     size_t GetSize() const noexcept override {

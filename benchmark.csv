@@ -1,0 +1,15 @@
+benchmark,elements_count,raw_pointers,unique_pointers,time_unit
+individual,10,7700,4700,ns
+individual,100,8900,8800,ns
+individual,1000,87300,87300,ns
+individual,10000,891200,1011300,ns
+individual,100000,9852900,10275800,ns
+individual,1000000,110390200,109477800,ns
+individual,10000000,1052848500,1102298700,ns
+container,10,2,0,us
+container,100,5,2,us
+container,1000,23,4,us
+container,10000,85,79,us
+container,100000,656,1072,us
+container,1000000,5338,4792,us
+container,10000000,121249,95540,us
