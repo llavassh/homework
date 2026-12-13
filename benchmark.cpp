@@ -72,7 +72,10 @@ long long BenchmarkUnqPointers(size_t count) {
 
 int main() {
     std::ofstream file("benchmark.csv");
-    
+    if (!file.is_open()) {
+        std::cerr << "Could not open benchmark.csv for writing\n";
+        return 1;
+    }
 
     const size_t counts[] = {10, 100, 1000, 10000, 100000, 1000000, 10000000};
     constexpr size_t countsSize = 7;
